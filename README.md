@@ -4,6 +4,24 @@ Individual project for the course "Advanced Math".
 
 **Research question:** Do US stocks fall in the days after the Federal Reserve raises interest rates?
 
+## Why rates should matter: price as a geometric series
+
+A stock's price can be modelled as the present value of all its future dividends. With next year's dividend $D$, dividends growing at rate $g$ each year, and discount rate $r$:
+
+$$
+P = \sum_{t=1}^{\infty} \frac{D(1+g)^{t-1}}{(1+r)^t}
+  = \frac{D}{1+r} \sum_{k=0}^{\infty} q^k,
+  \qquad q = \frac{1+g}{1+r}.
+$$
+
+This is a geometric series (course chapter 1, Infinite Series). It converges only when $|q| < 1$, i.e. $r > g$, and then sums to
+
+$$
+P = \frac{D}{r - g} \qquad \text{(Gordon growth model).}
+$$
+
+The price falls as $r$ rises: $\dfrac{\partial P}{\partial r} = -\dfrac{D}{(r-g)^2} < 0$. A Fed rate hike raises the discount rate, so the model predicts lower prices. This extends the present-value example in course chapter 2. The analyses below test the prediction against data. One caveat: markets often expect hikes in advance, so part of the price drop may come before the announcement.
+
 ## Data
 
 - [FRED](https://fred.stlouisfed.org/): target rate series DFEDTARU (from Dec 2008) and DFEDTAR (before), to identify hike dates; FEDFUNDS (monthly effective rate), for the regression.
