@@ -85,6 +85,7 @@ def plot(table, path, label):
     ax.legend(loc="best", frameon=False)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
+    fig.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})  # no timestamp: same file each run
     plt.close(fig)
 
 
