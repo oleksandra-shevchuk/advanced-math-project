@@ -26,6 +26,7 @@ The price falls as $r$ rises: $\dfrac{\partial P}{\partial r} = -\dfrac{D}{(r-g)
 
 - [FRED](https://fred.stlouisfed.org/): target rate series DFEDTARU (from Dec 2008) and DFEDTAR (before), to identify hike dates; FEDFUNDS (monthly effective rate), for the regression.
 - [Kenneth French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html): daily Fama/French 3 Factors; market return = Mkt-RF + RF.
+- `data/fomc_hike_announcements.csv`: FOMC announcement date for each of the 52 FRED hike dates, used as an alternative day 0. From 2017 on, FRED dates a hike one day after the announcement. 50 dates come from [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) rate-change tables and FOMC statements; the 2 hikes of 2015-12-16 and 2016-12-14 keep their FRED date, not checked against a Fed page.
 
 ## Analyses
 
