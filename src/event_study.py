@@ -1,7 +1,8 @@
 """Event study: market returns around Fed rate hikes.
 
-Reads the CSVs in data/ (does not import get_data.py) and writes
-results/event_study_car.csv and figures/fig1_event_car.png.
+Reads the CSVs in data/ (does not import get_data.py). Runs twice:
+day 0 = FRED hike date -> results/event_study_car.csv, figures/fig1_event_car.png;
+day 0 = FOMC announcement -> results/event_study_car_fomc.csv, figures/fig1_event_car_fomc.png.
 
 Run from the repo root:  .venv\\Scripts\\python -I src/event_study.py
 """
@@ -38,6 +39,11 @@ def find_hikes(target):
     return target.index[target.diff() > 0]
 
 
+def load_announcements():
+    """FOMC announcement date for each FRED hike date (FRED dates some hikes a day later)."""
+    return pd.read_csv(DATA / "fomc_hike_announcements.csv", parse_dates=["fred_date", "announcement_date"])
+
+
 def car_matrix(ret, hikes):
     """One row per hike: cumulative abnormal return for days -5..+5 (percent)."""
     dates = ret.index
@@ -65,7 +71,7 @@ def summarize(car):
     })
 
 
-def plot(table, path):
+def plot(table, path, label):
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.fill_between(table["day"], table["lower"], table["upper"], color="tab:blue", alpha=0.2,
                     label="95% confidence band")
@@ -73,7 +79,7 @@ def plot(table, path):
     ax.axhline(0, color="grey", lw=0.8)
     ax.axvline(0, color="grey", lw=0.8, ls="--")
     ax.set_xticks(table["day"])
-    ax.set_xlabel("Trading days relative to Fed rate hike (day 0)")
+    ax.set_xlabel(f"Trading days relative to {label} (day 0)")
     ax.set_ylabel("Cumulative abnormal return (%)")
     ax.set_title(f"US market around Fed rate hikes (n = {table['n_hikes'].iloc[0]})")
     ax.legend(loc="best", frameon=False)
@@ -82,23 +88,30 @@ def plot(table, path):
     plt.close(fig)
 
 
+def run(ret, day0, suffix, label):
+    car = car_matrix(ret, day0)
+    table = summarize(car)
+    table.to_csv(ROOT / "results" / f"event_study_car{suffix}.csv", index=False, float_format="%.4f")
+    plot(table, ROOT / "figures" / f"fig1_event_car{suffix}.png", label)
+
+    print(f"\n=== Day 0 = {label} ===")
+    print(table.to_string(index=False, float_format="%.3f"))
+    t, p = stats.ttest_1samp(car[:, -1], 0)
+    print(f"CAR(-5..+5): mean {car[:, -1].mean():.3f}%, t = {t:.2f}, p = {p:.3f}, n = {len(car)}")
+
+
 def main():
     ret = load_market()
     hikes = find_hikes(load_target())
     assert len(hikes) == 52, len(hikes)
     assert str(hikes[0].date()) == "1994-02-04" and str(hikes[-1].date()) == "2026-09-17"
-
-    car = car_matrix(ret, hikes)
-    table = summarize(car)
+    ann = load_announcements()
+    assert (ann["fred_date"] == hikes).all(), "announcement file out of step with FRED hikes"
 
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "figures").mkdir(exist_ok=True)
-    table.to_csv(ROOT / "results" / "event_study_car.csv", index=False, float_format="%.4f")
-    plot(table, ROOT / "figures" / "fig1_event_car.png")
-
-    print(table.to_string(index=False, float_format="%.3f"))
-    t, p = stats.ttest_1samp(car[:, -1], 0)
-    print(f"\nCAR(-5..+5): mean {car[:, -1].mean():.3f}%, t = {t:.2f}, p = {p:.3f}, n = {len(car)}")
+    run(ret, hikes, "", "Fed rate hike, FRED date")
+    run(ret, pd.DatetimeIndex(ann["announcement_date"]), "_fomc", "FOMC hike announcement")
 
 
 if __name__ == "__main__":
