@@ -1,8 +1,9 @@
 """Event study: market returns around Fed rate hikes.
 
-Reads the CSVs in data/ (does not import get_data.py). Runs twice:
+Reads the CSVs in data/. Runs twice:
 day 0 = FRED hike date -> results/event_study_car.csv, figures/fig1_event_car.png;
 day 0 = FOMC announcement -> results/event_study_car_fomc.csv, figures/fig1_event_car_fomc.png.
+t-test of CAR(-5..+5) against 0 for both runs -> results/event_study_ttest.csv.
 
 Run from the repo root:  .venv\\Scripts\\python -I src/event_study.py
 """
@@ -99,6 +100,7 @@ def run(ret, day0, suffix, label):
     print(table.to_string(index=False, float_format="%.3f"))
     t, p = stats.ttest_1samp(car[:, -1], 0)
     print(f"CAR(-5..+5): mean {car[:, -1].mean():.3f}%, t = {t:.2f}, p = {p:.3f}, n = {len(car)}")
+    return {"day0": label, "mean_car": car[:, -1].mean(), "t": t, "p": p, "n_hikes": len(car)}
 
 
 def main():
@@ -111,8 +113,11 @@ def main():
 
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "figures").mkdir(exist_ok=True)
-    run(ret, hikes, "", "Fed rate hike, FRED date")
-    run(ret, pd.DatetimeIndex(ann["announcement_date"]), "_fomc", "FOMC hike announcement")
+    tests = [
+        run(ret, hikes, "", "Fed rate hike, FRED date"),
+        run(ret, pd.DatetimeIndex(ann["announcement_date"]), "_fomc", "FOMC hike announcement"),
+    ]
+    pd.DataFrame(tests).to_csv(ROOT / "results" / "event_study_ttest.csv", index=False, float_format="%.4f")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Regression: monthly market return on the monthly change in the fed funds rate.
 
-Reads the CSVs in data/ (does not import get_data.py) and writes
+Reads the CSVs in data/ and writes
 results/regression_monthly.csv, results/regression_summary.csv and
 figures/fig2_rate_vs_return.png.
 
