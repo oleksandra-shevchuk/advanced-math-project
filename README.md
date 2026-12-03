@@ -2,6 +2,8 @@
 
 Individual project for the course "Advanced Math".
 
+**Website:** https://oleksandra-shevchuk.github.io/advanced-math-project/
+
 **Research question:** Do US stocks fall in the days after the Federal Reserve raises interest rates?
 
 ## Why rates should matter: price as a geometric series
@@ -73,3 +75,27 @@ results/   CSV outputs: CAR tables, t-tests, regression data and summary
 figures/   figures as PNG and PDF
 requirements.txt   Python packages
 ```
+
+## Setup and usage
+
+Run from the repo root (Windows paths, as in the scripts).
+
+```
+python -m venv .venv
+
+.venv\Scripts\python -m pip install -r requirements.txt
+
+.venv\Scripts\python -I src/event_study.py
+
+.venv\Scripts\python -I src/regression.py
+
+node website/build-data.mjs
+```
+
+1. Create a virtual environment.
+2. Install the Python packages.
+3. Run the event study: writes the CAR tables, t-tests and Figure 1 to `results/` and `figures/`.
+4. Run the regression: writes the regression data, summary and Figure 2.
+5. Copy the result CSVs into `website/data.js` (needs Node.js); run after the results change.
+
+To view the website locally, open `website/index.html` in a browser. Pushing changes in `website/` to `main` redeploys it to GitHub Pages via `.github/workflows/pages.yml`; it can also be started by hand from the Actions tab.
