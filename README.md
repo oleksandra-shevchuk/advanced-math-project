@@ -35,5 +35,41 @@ The price falls as $r$ rises: $\dfrac{\partial P}{\partial r} = -\dfrac{D}{(r-g)
 
 ## Figures
 
-1. Average cumulative return around hikes, with a 95% confidence band.
-2. Monthly rate change vs. return, with a fitted line.
+All figures are made by the scripts in `src/` and saved as PNG and PDF in `figures/`.
+
+<p align="center">
+  <img src="figures/fig1_event_car.png" alt="Event study, FRED dates" width="49%">
+  <img src="figures/fig1_event_car_fomc.png" alt="Event study, FOMC dates" width="49%">
+</p>
+<p align="center">
+  <img src="figures/fig2_rate_vs_return.png" alt="Rate change vs. return" width="49%">
+</p>
+
+- **Figure 1 (top left):** average cumulative abnormal return around hikes, day 0 = FRED hike date, with a 95% confidence band ([PDF](figures/fig1_event_car.pdf)).
+- **Figure 1b (top right):** same, with day 0 = FOMC announcement ([PDF](figures/fig1_event_car_fomc.pdf)).
+- **Figure 2 (bottom):** monthly change in the fed funds rate vs. monthly market return, with the fitted regression line ([PDF](figures/fig2_rate_vs_return.pdf)).
+
+## Main findings
+
+| Analysis | Estimate | p | Significant at 5%? |
+|---|---|---|---|
+| Event study, CAR(-5..+5), FRED date | -0.56% | 0.22 | No |
+| Event study, CAR(-5..+5), FOMC date | -0.63% | 0.18 | No |
+| Regression slope (% return per pp rate change) | +1.18 (R² = 0.002) | 0.36 | No |
+
+- **Small dip, right direction.** Around the 52 hikes of 1994-2026 the market ends about 0.6% lower on average, as the present-value model predicts.
+- **Not statistically significant.** The 95% band contains 0 on every day; reactions to single hikes vary too much for a 0.6% average to stand out.
+- **Hikes are priced in early.** Most of the dip appears by day -3, before the decision. The Fed signals hikes in advance, so the announcement itself brings little news.
+- **No monthly link.** Rate changes explain 0.2% of monthly returns, and the slope even has the wrong sign. The Fed hikes when the economy is strong, which also raises expected dividends, hiding the discount-rate effect.
+
+**Answer:** stocks drift slightly lower around Fed hikes, but the effect is small, mostly happens before the announcement, and is not distinguishable from zero. Limitations: only 52 events, a simple mean-return benchmark, and no separation of expected from surprise rate changes.
+
+## Repository structure
+
+```
+data/      raw data: FRED rate series, Fama/French daily factors, FOMC announcement dates
+src/       event_study.py (analysis 1, Figure 1), regression.py (analysis 2, Figure 2)
+results/   CSV outputs: CAR tables, t-tests, regression data and summary
+figures/   figures as PNG and PDF
+requirements.txt   Python packages
+```
