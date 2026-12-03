@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fed Rate Hikes and US Stock Returns · Oleksandra Shevchuk</title>
+  <meta name="description" content="Do US stocks fall after the Federal Reserve raises interest rates? An event study of 52 rate hikes (1994–2026) and a monthly regression, built on a present-value model.">
+  <meta name="theme-color" content="#12352f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-text">
+        <p class="byline">Oleksandra Shevchuk · Individual project, course “Advanced Math”</p>
+        <h1>Do US stocks fall after the Federal Reserve raises interest rates?</h1>
+        <p class="lede">A little, and mostly before the decision. Around the 52 rate hikes from 1994 to 2026 the US market ends about 0.6% lower on average, the direction the theory predicts. But the dip is small, and it cannot be told apart from zero.</p>
+      </div>
+      <figure class="masthead-formula" aria-labelledby="hero-formula-cap">
+        <div class="formula-big">
+          <math display="block"><mi>P</mi><mo>=</mo><mfrac><mi>D</mi><mrow><mi>r</mi><mo>−</mo><mi>g</mi></mrow></mfrac></math>
+        </div>
+        <div class="formula-small">
+          <math display="block"><mfrac><mrow><mo>∂</mo><mi>P</mi></mrow><mrow><mo>∂</mo><mi>r</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mi>D</mi><msup><mrow><mo>(</mo><mi>r</mi><mo>−</mo><mi>g</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>&lt;</mo><mn>0</mn></math>
+        </div>
+        <figcaption id="hero-formula-cap">Raise the discount rate <i>r</i> and the model says the price <i>P</i> must fall. The data test whether it does.</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Sections">
+    <ul>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#theory">Theory</a></li>
+      <li><a href="#data">Data</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#analysis">Analysis</a></li>
+      <li><a href="#findings">Findings</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+
+    <section id="question" class="prose">
+      <h2>The question</h2>
+      <p>A stock’s price can be modelled as the present value of its future dividends, so a higher discount rate should mean a lower price. A Fed rate hike raises the discount rate, so the model predicts that stocks should fall. This project asks whether that actually shows up in US market returns in the days after a hike, and whether months with rising rates are months with weaker returns.</p>
+      <p>The project answers it in two ways: an <a href="#method-event">event study</a> of the market around each of the 52 hikes between 1994 and 2026, and a <a href="#method-regression">regression</a> of monthly market returns on monthly changes in the fed funds rate.</p>
+    </section>
+
+    <section id="theory">
+      <div class="prose">
+        <h2>Why rates should matter: price as a geometric series</h2>
+        <p>A stock’s price can be modelled as the present value of all its future dividends. Take next year’s dividend <i>D</i>, let dividends grow at rate <i>g</i> each year, and discount them at rate <i>r</i>:</p>
+      </div>
+      <div class="math-block" role="group" aria-label="Price as the sum of discounted dividends">
+        <math display="block"><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>∞</mi></munderover><mfrac><mrow><mi>D</mi><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>g</mi><mo>)</mo></mrow><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mi>t</mi></msup></mfrac><mo>=</mo><mfrac><mi>D</mi><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>∞</mi></munderover><msup><mi>q</mi><mi>k</mi></msup><mo>,</mo><mspace width="1.5em"></mspace><mi>q</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>g</mi></mrow><mrow><mn>1</mn><mo>+</mo><mi>r</mi></mrow></mfrac></math>
+      </div>
+      <div class="prose">
+        <p>This is a geometric series (course chapter 1, Infinite Series). It converges only when <math><mo>|</mo><mi>q</mi><mo>|</mo><mo>&lt;</mo><mn>1</mn></math>, that is when <i>r</i>&nbsp;&gt;&nbsp;<i>g</i>, and then it sums to the Gordon growth model:</p>
+      </div>
+      <div class="math-block math-pair">
+        <math display="block"><mi>P</mi><mo>=</mo><mfrac><mi>D</mi><mrow><mi>r</mi><mo>−</mo><mi>g</mi></mrow></mfrac></math>
+        <math display="block"><mfrac><mrow><mo>∂</mo><mi>P</mi></mrow><mrow><mo>∂</mo><mi>r</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mi>D</mi><msup><mrow><mo>(</mo><mi>r</mi><mo>−</mo><mi>g</mi><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>&lt;</mo><mn>0</mn></math>
+      </div>
+
+      <figure class="schematic" id="schematic">
+        <div class="schematic-head">
+          <figcaption>
+            <strong>Each bar is one discounted dividend; together they add up to the price.</strong>
+            A hike raises <i>r</i>, which shrinks the ratio <i>q</i>: every term gets smaller and the series dies out faster.
+            <span class="note">Schematic only: shapes, not project data.</span>
+          </figcaption>
+          <div class="segmented" role="group" aria-label="Discount rate">
+            <button type="button" aria-pressed="true" data-q="low">Before a hike</button>
+            <button type="button" aria-pressed="false" data-q="high">After a hike</button>
+          </div>
+        </div>
+        <div class="schematic-plot" aria-hidden="true"></div>
+      </figure>
+
+      <div class="prose">
+        <p>The price falls as <i>r</i> rises. A Fed rate hike raises the discount rate, so the model predicts lower prices. This extends the present-value example in course chapter 2. One caveat matters for what follows: markets often expect hikes in advance, so part of the price drop may come before the announcement.</p>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="prose">
+        <h2>Data</h2>
+        <p>Every number on this page comes from three public sources. The sample runs from December 1993 to September 2026.</p>
+      </div>
+
+      <dl class="sources">
+        <div>
+          <dt><a href="https://fred.stlouisfed.org/">FRED</a>, Federal Reserve Bank of St. Louis</dt>
+          <dd>The Fed’s target rate series, used to find the hike dates: <span translate="no">DFEDTAR</span> before December 2008 and <span translate="no">DFEDTARU</span> from December 2008. A hike is a day when the target is higher than the day before. Also <span translate="no">FEDFUNDS</span>, the monthly average effective fed funds rate, used in the regression.</dd>
+        </div>
+        <div>
+          <dt><a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth French Data Library</a></dt>
+          <dd>Daily Fama/French 3 Factors. The market return is <span translate="no">Mkt-RF + RF</span>.</dd>
+        </div>
+        <div>
+          <dt><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Federal Reserve</a> FOMC calendars and statements</dt>
+          <dd>The FOMC announcement date for each of the 52 hikes, used as an alternative day 0. From 2017 on, FRED dates a hike one day after its announcement. 50 dates come from the Fed’s rate-change tables and FOMC statements; the hikes of 16 December 2015 and 14 December 2016 keep their FRED date and were not checked against a Fed page.</dd>
+        </div>
+      </dl>
+
+      <figure class="chart" id="chart-rate">
+        <figcaption>
+          <strong>The effective fed funds rate, monthly average, December 1993 to September 2026</strong>
+          <span>Ticks along the bottom mark the 52 hike dates.</span>
+        </figcaption>
+        <div class="plot" data-chart="rate"></div>
+        <details class="table-view">
+          <summary>Show the 52 hike dates as a table</summary>
+          <div class="table-scroll"><table id="table-hikes">
+            <caption class="visually-hidden">Fed rate hike dates</caption>
+            <thead><tr><th scope="col">#</th><th scope="col">FRED date</th><th scope="col">FOMC announcement</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </details>
+      </figure>
+    </section>
+
+    <section id="method">
+      <div class="prose">
+        <h2>Method</h2>
+        <p>Two analyses test the prediction from different angles: one zooms in on the days around each hike, the other looks at every month of the sample.</p>
+
+        <h3 id="method-event">1. Event study: the days around each hike</h3>
+        <ol class="steps">
+          <li><strong>Day 0</strong> is the hike date, or the next trading day if the hike fell on a non-trading day. The event window runs from 5 trading days before to 5 trading days after.</li>
+          <li><strong>Normal return</strong> is the average daily market return over the 250 trading days just before day −5. The first six hikes, in 1994, have fewer days of data before them, so they use the days available.</li>
+          <li><strong>Abnormal return</strong> on each day of the window is the market return minus that normal return.</li>
+          <li><strong>Cumulative abnormal return (CAR)</strong> adds the abnormal returns up from day −5 onward.</li>
+          <li>The CARs are <strong>averaged across all 52 hikes</strong>. The 95% confidence band is the average ± 1.96 standard errors.</li>
+          <li>A <strong>t-test</strong> checks whether the total CAR from day −5 to day +5 differs from zero.</li>
+        </ol>
+        <p>The whole study runs twice: once with day 0 at the FRED hike date, once with day 0 at the FOMC announcement.</p>
+
+        <h3 id="method-regression">2. Regression: rate changes and monthly returns</h3>
+        <p>For each month from January 1994 to September 2026 (393 months), the daily market returns are compounded into one monthly return, and the rate change is the month-on-month change in the monthly average fed funds rate, in percentage points. An ordinary least squares regression of monthly return on rate change asks whether months with rising rates tend to have lower returns.</p>
+      </div>
+    </section>
+
+    <section id="analysis">
+      <div class="prose">
+        <h2>Analysis</h2>
+        <h3>The market around 52 rate hikes</h3>
+        <p>The line is the average cumulative abnormal return; the shaded band is its 95% confidence interval. Switch day 0 between the FRED date and the FOMC announcement.</p>
+      </div>
+
+      <figure class="chart" id="chart-car">
+        <div class="chart-controls">
+          <div class="segmented" role="group" aria-label="Day 0 definition">
+            <button type="button" aria-pressed="true" data-series="fred">Day 0 = FRED hike date</button>
+            <button type="button" aria-pressed="false" data-series="fomc">Day 0 = FOMC announcement</button>
+          </div>
+        </div>
+        <div class="plot" data-chart="car"></div>
+        <figcaption class="chart-note" aria-live="polite"></figcaption>
+        <details class="table-view">
+          <summary>Show the values as a table</summary>
+          <div class="table-scroll"><table id="table-car">
+            <caption class="visually-hidden">Average cumulative abnormal return by trading day, in percent</caption>
+            <thead>
+              <tr><th scope="col" rowspan="2">Day</th><th scope="colgroup" colspan="2">FRED hike date</th><th scope="colgroup" colspan="2">FOMC announcement</th></tr>
+              <tr><th scope="col">Average CAR</th><th scope="col">95% band</th><th scope="col">Average CAR</th><th scope="col">95% band</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table></div>
+        </details>
+      </figure>
+
+      <div class="prose">
+        <p>The t-test on the full window, CAR from day −5 to day +5, across 52 hikes:</p>
+        <div class="table-scroll"><table class="results" id="table-ttest">
+          <thead><tr><th scope="col">Day 0</th><th scope="col">CAR(−5..+5)</th><th scope="col"><i>t</i></th><th scope="col"><i>p</i></th><th scope="col">Hikes</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+
+        <h3>Rate changes and monthly returns</h3>
+        <p>Each dot is one month. If rising rates hurt stocks, the cloud would tilt down to the right.</p>
+      </div>
+
+      <figure class="chart" id="chart-scatter">
+        <figcaption>
+          <strong>Monthly change in the fed funds rate vs. monthly market return, 393 months</strong>
+          <span>The line is the fitted regression.</span>
+        </figcaption>
+        <div class="plot" data-chart="scatter"></div>
+        <details class="table-view">
+          <summary>Show all 393 months as a table</summary>
+          <div class="table-scroll tall"><table id="table-monthly">
+            <caption class="visually-hidden">Monthly rate change and market return</caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">Rate change (pp)</th><th scope="col">Market return (%)</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </details>
+      </figure>
+
+      <div class="prose">
+        <div class="table-scroll"><table class="results" id="table-reg">
+          <thead><tr><th scope="col">Term</th><th scope="col">Estimate</th><th scope="col">Std. error</th><th scope="col"><i>t</i></th><th scope="col"><i>p</i></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="table-foot" id="reg-foot"></p>
+      </div>
+    </section>
+
+    <section id="findings">
+      <div class="prose">
+        <h2>Main findings</h2>
+        <div class="table-scroll"><table class="results findings-table">
+          <thead><tr><th scope="col">Analysis</th><th scope="col">Estimate</th><th scope="col"><i>p</i></th><th scope="col">Significant at 5%?</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Event study, CAR(−5..+5), FRED date</th><td>−0.56%</td><td>0.22</td><td>No</td></tr>
+            <tr><th scope="row">Event study, CAR(−5..+5), FOMC date</th><td>−0.63%</td><td>0.18</td><td>No</td></tr>
+            <tr><th scope="row">Regression slope (% return per pp rate change)</th><td>+1.18 (R² = 0.002)</td><td>0.36</td><td>No</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <ul class="findings">
+        <li>
+          <h3>Small dip, right direction</h3>
+          <p>Around the 52 hikes of 1994–2026 the market ends about 0.6% lower on average, as the present-value model predicts.</p>
+        </li>
+        <li>
+          <h3>Not statistically significant</h3>
+          <p>The 95% band contains 0 on every day. Reactions to single hikes vary too much for a 0.6% average to stand out.</p>
+        </li>
+        <li>
+          <h3>Hikes are priced in early</h3>
+          <p>Most of the dip appears by day −3, before the decision. The Fed signals hikes in advance, so the announcement itself brings little news.</p>
+        </li>
+        <li>
+          <h3>No monthly link</h3>
+          <p>Rate changes explain 0.2% of monthly returns, and the slope even has the wrong sign. The Fed hikes when the economy is strong, which also raises expected dividends and hides the discount-rate effect.</p>
+        </li>
+      </ul>
+
+      <div class="answer">
+        <h3>Answer</h3>
+        <p>Stocks drift slightly lower around Fed hikes, but the effect is small, mostly happens before the announcement, and is not distinguishable from zero.</p>
+        <h3>Limitations</h3>
+        <p>Only 52 events, a simple mean-return benchmark, and no separation of expected from surprise rate changes.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p><strong>Federal Reserve Rate Hikes and US Stock Returns</strong><br>Oleksandra Shevchuk · Individual project for the course “Advanced Math”</p>
+    <p>Data: <a href="https://fred.stlouisfed.org/">FRED</a> · <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">Kenneth French Data Library</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">Federal Reserve FOMC calendars</a></p>
+  </footer>
+
+  <div class="tooltip" hidden></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
