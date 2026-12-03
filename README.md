@@ -61,10 +61,10 @@ All figures are made by the scripts in `src/` and saved as PNG and PDF in `figur
 
 - **Small dip, right direction.** Around the 52 hikes of 1994-2026 the market ends about 0.6% lower on average, as the present-value model predicts.
 - **Not statistically significant.** The 95% band contains 0 on every day; reactions to single hikes vary too much for a 0.6% average to stand out.
-- **Hikes are priced in early.** Most of the dip appears by day -3, before the decision. The Fed signals hikes in advance, so the announcement itself brings little news.
+- **Most of the drop comes after the hike.** The market dips by day -3 but is back to about -0.1% by day -1. Most of the 0.6% decline builds up from day 0 to day +5, after the decision.
 - **No monthly link.** Rate changes explain 0.2% of monthly returns, and the slope even has the wrong sign. The Fed hikes when the economy is strong, which also raises expected dividends, hiding the discount-rate effect.
 
-**Answer:** stocks drift slightly lower around Fed hikes, but the effect is small, mostly happens before the announcement, and is not distinguishable from zero. Limitations: only 52 events, a simple mean-return benchmark, and no separation of expected from surprise rate changes.
+**Answer:** stocks drift slightly lower around Fed hikes, but the effect is small, builds up mostly in the days after the decision, and is not distinguishable from zero. Limitations: only 52 events, a simple mean-return benchmark, and no separation of expected from surprise rate changes.
 
 ## Repository structure
 
@@ -80,7 +80,7 @@ requirements.txt   Python packages
 
 ## Setup and usage
 
-Run from the repo root (Windows paths, as in the scripts).
+Requires Python 3.11 or newer (tested on 3.13). Run from the repo root (Windows paths, as in the scripts).
 
 ```
 python -m venv .venv
