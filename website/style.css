@@ -13,8 +13,13 @@
   --field: #12352f;
   --field-ink: #e8f1ef;
   --field-muted: #a9c4bd;
-  --field-grid: rgb(232 241 239 / 0.055);
-  --field-grid-major: rgb(232 241 239 / 0.1);
+  /* Masthead chart inks: kept faint so field text stays well above 4.5:1 */
+  --chart-grid: rgb(232 241 239 / 0.07);
+  --chart-line: rgb(232 241 239 / 0.34);
+  --chart-bar: rgb(232 241 239 / 0.13);
+  --chart-bar-down: rgb(232 241 239 / 0.07);
+  --chart-hike: rgb(126 200 227 / 0.38);
+  --chart-hike-key: rgb(126 200 227 / 0.9);
 
   /* Interaction and data */
   --accent: #0b6e99;
@@ -98,24 +103,55 @@ math { font-family: var(--font-math); }
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
-/* ---------- Masthead: graph paper ---------- */
+/* ---------- Masthead: a faint market chart behind the question ---------- */
 
 .masthead {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background-color: var(--field);
-  background-image:
-    linear-gradient(var(--field-grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--field-grid-major) 1px, transparent 1px),
-    linear-gradient(var(--field-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--field-grid) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: -1px -1px;
+  /* a slight lift toward the top-right, where the price line ends */
+  background-image: radial-gradient(120% 90% at 85% 0%, rgb(232 241 239 / 0.06), transparent 60%);
   color: var(--field-ink);
 }
+
+.masthead-chart {
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+  /* fade the chart out under the headline column so text keeps full contrast */
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.55) 40%, #000 75%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.55) 40%, #000 75%);
+}
+.masthead-chart svg { display: block; width: 100%; height: 100%; }
+.masthead-chart .mc-grid { stroke: var(--chart-grid); stroke-width: 1; }
+.masthead-chart .mc-area { fill: url(#mc-wash); }
+.masthead-chart .mc-line {
+  fill: none; stroke: var(--chart-line); stroke-width: 1.75;
+  stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+  animation: mc-draw 2.4s var(--ease-out) both 150ms;
+}
+.masthead-chart .mc-bar { fill: var(--chart-bar); }
+.masthead-chart .mc-bar.down { fill: var(--chart-bar-down); }
+.masthead-chart .mc-hike { stroke: var(--chart-hike); stroke-width: 1.5; }
+
+@keyframes mc-draw { from { stroke-dashoffset: 1; } }
+
+.masthead-credit {
+  position: absolute; right: var(--gutter); bottom: 0.9rem;
+  margin: 0;
+  font-size: 0.8rem; line-height: 1.4;
+  color: var(--field-muted);
+  text-align: right;
+}
+.masthead-credit .key { display: inline-block; margin-left: 0.6rem; width: 1.1rem; height: 0; border-top: 1.75px solid var(--field-muted); vertical-align: middle; margin-right: 0.4rem; }
+.masthead-credit .key.bar { width: 0.45rem; height: 0.7rem; border: 0; background: rgb(232 241 239 / 0.45); margin-left: 0.6rem; }
+.masthead-credit .key.hike { width: 0; height: 0.7rem; border-top: 0; border-left: 1.5px solid var(--chart-hike-key); margin: 0 0.4rem 0 0.6rem; }
 
 .masthead-inner {
   max-width: 76rem;
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6.5rem) var(--gutter) clamp(3rem, 7vw, 5.5rem);
+  padding: clamp(3rem, 8vw, 6.5rem) var(--gutter) clamp(4.5rem, 8vw, 6.5rem);
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 5rem);
@@ -147,8 +183,9 @@ h1 {
 .masthead-formula {
   margin: 0;
   padding: clamp(1.5rem, 3vw, 2.5rem);
-  border: 1px solid rgb(232 241 239 / 0.28);
+  border: 1px solid rgb(232 241 239 / 0.24);
   background: var(--field);
+  box-shadow: 0 24px 60px -24px rgb(4 18 15 / 0.7);
   animation: formula-in 900ms var(--ease-out) both;
 }
 
@@ -201,6 +238,17 @@ h1 {
 .toc a:hover { color: var(--ink); }
 .toc a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
 .toc li:first-child a { padding-left: 0; }
+
+@supports (animation-timeline: scroll()) {
+  .toc::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--accent);
+    transform-origin: left; transform: scaleX(0);
+    animation: read-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes read-progress { to { transform: scaleX(1); } }
+}
 
 /* ---------- Layout ---------- */
 
@@ -442,6 +490,9 @@ table.results { font-size: 1rem; }
 @media (max-width: 52rem) {
   .masthead-inner { grid-template-columns: 1fr; }
   .masthead-formula { max-width: 30rem; }
+  .masthead-chart { top: 6.5rem; bottom: auto; height: min(32rem, 100%); -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.45) 70%, rgb(0 0 0 / 0.4)); mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.45) 70%, rgb(0 0 0 / 0.4)); }
+  .masthead-inner { padding-bottom: 7rem; }
+  .masthead-credit { left: var(--gutter); text-align: left; }
   .sources > div { grid-template-columns: 1fr; }
 }
 
@@ -458,5 +509,6 @@ table.results { font-size: 1rem; }
 @media print {
   .toc, .chart-controls, .segmented { display: none; }
   .masthead, .answer, .colophon { background: none; color: #000; }
+  .masthead-chart, .masthead-credit { display: none; }
   details.table-view > *:not(summary) { display: block; }
 }

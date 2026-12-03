@@ -468,6 +468,51 @@
     }));
   }
 
+  // ---------- Masthead background: the market itself, drawn faintly ----------
+  // Cumulative US market return (monthly returns compounded, log scale) with the
+  // monthly returns as bars underneath and a tick at each hike month.
+  function mastheadChart() {
+    const host = document.querySelector(".masthead-chart");
+    const months = DATA.monthly;
+    const W = 1000, H = 600, n = months.length;
+    let level = 1;
+    const logs = months.map((m) => Math.log10((level *= 1 + m.market_return / 100)));
+    const lo = Math.min(0, ...logs), hi = Math.max(...logs);
+    const x = (i) => (i / (n - 1)) * W;
+    const y = linear(lo, hi, 440, 70);
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", focusable: "false" }, host);
+    const grad = svgEl("linearGradient", { id: "mc-wash", x1: 0, y1: 0, x2: 0, y2: 1 }, svgEl("defs", {}, svg));
+    svgEl("stop", { offset: 0, "stop-color": "rgb(232 241 239)", "stop-opacity": 0.09 }, grad);
+    svgEl("stop", { offset: 1, "stop-color": "rgb(232 241 239)", "stop-opacity": 0 }, grad);
+
+    for (let k = 0; k <= 5; k++) {
+      const gy = 70 + (k * (440 - 70)) / 5;
+      svgEl("line", { class: "mc-grid", x1: 0, x2: W, y1: gy, y2: gy, "vector-effect": "non-scaling-stroke" }, svg);
+    }
+    const pts = logs.map((v, i) => `${x(i).toFixed(2)},${y(v).toFixed(2)}`);
+    svgEl("path", { class: "mc-area", d: `M0,470L${pts.join("L")}L${W},470Z` }, svg);
+    svgEl("path", { class: "mc-line", d: "M" + pts.join("L"), pathLength: 1, "vector-effect": "non-scaling-stroke" }, svg);
+
+    // Monthly returns as bars around a baseline, like a volume strip.
+    const base = 566, maxAbs = Math.max(...months.map((m) => Math.abs(m.market_return)));
+    const bw = (W / n) * 0.6;
+    months.forEach((m, i) => {
+      const h = (Math.abs(m.market_return) / maxAbs) * 30;
+      svgEl("rect", { class: "mc-bar" + (m.market_return < 0 ? " down" : ""), x: (x(i) - bw / 2).toFixed(2),
+        y: (m.market_return < 0 ? base : base - h).toFixed(2), width: bw.toFixed(2), height: Math.max(h, 0.6).toFixed(2) }, svg);
+    });
+
+    // A short tick above the line in each month with a hike.
+    const index = new Map(months.map((m, i) => [m.month, i]));
+    for (const hk of DATA.hikes) {
+      const i = index.get(hk.fred_date.slice(0, 7));
+      if (i == null) continue;
+      const ly = y(logs[i]);
+      svgEl("line", { class: "mc-hike", x1: x(i), x2: x(i), y1: ly - 34, y2: ly - 12, "vector-effect": "non-scaling-stroke" }, svg);
+    }
+    document.querySelector(".masthead-credit").hidden = false;
+  }
+
   // ---------- Section navigation: mark the section in view ----------
   function tocHighlight() {
     const links = [...document.querySelectorAll(".toc a")];
@@ -482,6 +527,7 @@
     map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
   }
 
+  mastheadChart();
   eventStudy();
   rateChart();
   scatter();
