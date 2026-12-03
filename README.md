@@ -73,6 +73,8 @@ data/      raw data: FRED rate series, Fama/French daily factors, FOMC announcem
 src/       event_study.py (analysis 1, Figure 1), regression.py (analysis 2, Figure 2)
 results/   CSV outputs: CAR tables, t-tests, regression data and summary
 figures/   figures as PNG and PDF
+website/   project website: index.html, style.css, app.js, data.js (copied from the CSVs by build-data.mjs)
+.github/   workflows/pages.yml: deploys website/ to GitHub Pages
 requirements.txt   Python packages
 ```
 
